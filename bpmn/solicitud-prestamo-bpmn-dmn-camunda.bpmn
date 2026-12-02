@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0jqvbeb" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.46.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:process id="solicitud-prestamo-bpmn-dmn-camunda" name="Solicitud Préstamo Bpmn Dmn Camunda" isExecutable="true">
+    <bpmn:extensionElements>
+      <zeebe:properties>
+        <zeebe:property />
+      </zeebe:properties>
+    </bpmn:extensionElements>
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_0itfmpq</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0itfmpq" sourceRef="StartEvent_1" targetRef="Activity_EvaluarPrestamo" />
+    <bpmn:sequenceFlow id="Flow_0b5bw2k" sourceRef="Activity_EvaluarPrestamo" targetRef="Gateway_0kfdlbf" />
+    <bpmn:exclusiveGateway id="Gateway_0kfdlbf">
+      <bpmn:incoming>Flow_0b5bw2k</bpmn:incoming>
+      <bpmn:outgoing>Flow_03vdyht</bpmn:outgoing>
+      <bpmn:outgoing>Flow_01cms3n</bpmn:outgoing>
+      <bpmn:outgoing>Flow_08dgjpo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_14xw75j" name="Préstamo preaprobado">
+      <bpmn:incoming>Flow_03vdyht</bpmn:incoming>
+      <bpmn:outgoing>Flow_17n9jab</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_03vdyht" sourceRef="Gateway_0kfdlbf" targetRef="Activity_14xw75j">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=evaluacionRiesgo="BAJO"
+</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:task id="Activity_143vrzp" name="Revisión manual">
+      <bpmn:incoming>Flow_01cms3n</bpmn:incoming>
+      <bpmn:outgoing>Flow_0rrws47</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_01cms3n" sourceRef="Gateway_0kfdlbf" targetRef="Activity_143vrzp">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=evaluacionRiesgo="MEDIO"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="Event_17j58jw">
+      <bpmn:incoming>Flow_17n9jab</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_17n9jab" sourceRef="Activity_14xw75j" targetRef="Event_17j58jw" />
+    <bpmn:endEvent id="Event_117o2fc">
+      <bpmn:incoming>Flow_0rrws47</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0rrws47" sourceRef="Activity_143vrzp" targetRef="Event_117o2fc" />
+    <bpmn:businessRuleTask id="Activity_EvaluarPrestamo" name="Evaluar solicitud de préstamo">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="evaluar-riesgo-prestamo" resultVariable="evaluacionRiesgo" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0itfmpq</bpmn:incoming>
+      <bpmn:outgoing>Flow_0b5bw2k</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:task id="Activity_08qoflv" name="Préstamo rechazado">
+      <bpmn:incoming>Flow_08dgjpo</bpmn:incoming>
+      <bpmn:outgoing>Flow_0osjodk</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_08dgjpo" sourceRef="Gateway_0kfdlbf" targetRef="Activity_08qoflv">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=evaluacionRiesgo="ALTO"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="Event_1udlaev">
+      <bpmn:incoming>Flow_0osjodk</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0osjodk" sourceRef="Activity_08qoflv" targetRef="Event_1udlaev" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="solicitud-prestamo-bpmn-dmn-camunda">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="182" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0kfdlbf_di" bpmnElement="Gateway_0kfdlbf" isMarkerVisible="true">
+        <dc:Bounds x="515" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_14xw75j_di" bpmnElement="Activity_14xw75j">
+        <dc:Bounds x="680" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_143vrzp_di" bpmnElement="Activity_143vrzp">
+        <dc:Bounds x="680" y="190" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_17j58jw_di" bpmnElement="Event_17j58jw">
+        <dc:Bounds x="902" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_117o2fc_di" bpmnElement="Event_117o2fc">
+        <dc:Bounds x="902" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0y6pxdm_di" bpmnElement="Activity_EvaluarPrestamo">
+        <dc:Bounds x="300" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_08qoflv_di" bpmnElement="Activity_08qoflv">
+        <dc:Bounds x="680" y="300" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1udlaev_di" bpmnElement="Event_1udlaev">
+        <dc:Bounds x="902" y="322" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0itfmpq_di" bpmnElement="Flow_0itfmpq">
+        <di:waypoint x="218" y="120" />
+        <di:waypoint x="300" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0b5bw2k_di" bpmnElement="Flow_0b5bw2k">
+        <di:waypoint x="400" y="120" />
+        <di:waypoint x="515" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03vdyht_di" bpmnElement="Flow_03vdyht">
+        <di:waypoint x="565" y="120" />
+        <di:waypoint x="680" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01cms3n_di" bpmnElement="Flow_01cms3n">
+        <di:waypoint x="540" y="145" />
+        <di:waypoint x="540" y="230" />
+        <di:waypoint x="680" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17n9jab_di" bpmnElement="Flow_17n9jab">
+        <di:waypoint x="780" y="120" />
+        <di:waypoint x="902" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0rrws47_di" bpmnElement="Flow_0rrws47">
+        <di:waypoint x="780" y="230" />
+        <di:waypoint x="902" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08dgjpo_di" bpmnElement="Flow_08dgjpo">
+        <di:waypoint x="540" y="145" />
+        <di:waypoint x="540" y="340" />
+        <di:waypoint x="680" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0osjodk_di" bpmnElement="Flow_0osjodk">
+        <di:waypoint x="780" y="340" />
+        <di:waypoint x="902" y="340" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

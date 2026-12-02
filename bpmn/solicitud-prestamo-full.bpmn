@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0le2gg5" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.46.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:process id="prestamo-rechazado" name="Préstamo rechazado" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_0cdhtee</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0cdhtee" sourceRef="StartEvent_1" targetRef="calcular-prestamo" />
+    <bpmn:sequenceFlow id="Flow_1yk48r7" sourceRef="calcular-prestamo" targetRef="evaluar-riesgo" />
+    <bpmn:businessRuleTask id="evaluar-riesgo" name="Evaluar riesgo (DMN)">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="evaluar-riesgo-prestamo-full" resultVariable="evaluacionRiesgo" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1yk48r7</bpmn:incoming>
+      <bpmn:outgoing>Flow_1s2m2bg</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:sequenceFlow id="Flow_1s2m2bg" sourceRef="evaluar-riesgo" targetRef="registrar-evaluacion" />
+    <bpmn:exclusiveGateway id="gateway-decision" name="Gateway decisión">
+      <bpmn:incoming>Flow_0rgtw7g</bpmn:incoming>
+      <bpmn:outgoing>Flow_0iutx4s</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1of9i1e</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0slvsz8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0rgtw7g" sourceRef="registrar-evaluacion" targetRef="gateway-decision" />
+    <bpmn:serviceTask id="calcular-prestamo" name="Calcular préstamo">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="calcular-prestamo-full" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0cdhtee</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yk48r7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="registrar-evaluacion" name="Registrar evaluación">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="registrar-evaluacion-full" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1s2m2bg</bpmn:incoming>
+      <bpmn:outgoing>Flow_0rgtw7g</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:task id="prestamo-preaprovado-full" name="Préstamo preaprobado">
+      <bpmn:incoming>Flow_0iutx4s</bpmn:incoming>
+      <bpmn:outgoing>Flow_0vr2j7j</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0iutx4s" sourceRef="gateway-decision" targetRef="prestamo-preaprovado-full">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=evaluacionRiesgo = "BAJO"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:task id="revision-manual-full" name="Revisión manual">
+      <bpmn:incoming>Flow_1of9i1e</bpmn:incoming>
+      <bpmn:outgoing>Flow_1x6boh7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1of9i1e" sourceRef="gateway-decision" targetRef="revision-manual-full">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=evaluacionRiesgo = "MEDIO"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:task id="prestamo-rechazado-full" name="Préstamo rechazado">
+      <bpmn:incoming>Flow_0slvsz8</bpmn:incoming>
+      <bpmn:outgoing>Flow_0e63vt2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0slvsz8" sourceRef="gateway-decision" targetRef="prestamo-rechazado-full">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=evaluacionRiesgo = "ALTO"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="Event_1cyfalc">
+      <bpmn:incoming>Flow_0vr2j7j</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0vr2j7j" sourceRef="prestamo-preaprovado-full" targetRef="Event_1cyfalc" />
+    <bpmn:endEvent id="Event_1ttd8ua">
+      <bpmn:incoming>Flow_1x6boh7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1x6boh7" sourceRef="revision-manual-full" targetRef="Event_1ttd8ua" />
+    <bpmn:endEvent id="Event_1scqpy3">
+      <bpmn:incoming>Flow_0e63vt2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0e63vt2" sourceRef="prestamo-rechazado-full" targetRef="Event_1scqpy3" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="prestamo-rechazado">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="182" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0jy79i3_di" bpmnElement="evaluar-riesgo">
+        <dc:Bounds x="430" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1aqbxei_di" bpmnElement="gateway-decision" isMarkerVisible="true">
+        <dc:Bounds x="755" y="75" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="51" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0wz5muy_di" bpmnElement="calcular-prestamo">
+        <dc:Bounds x="270" y="60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_09pk4bp_di" bpmnElement="registrar-evaluacion">
+        <dc:Bounds x="590" y="60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1wkdupj_di" bpmnElement="prestamo-preaprovado-full">
+        <dc:Bounds x="870" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_03vaatn_di" bpmnElement="revision-manual-full">
+        <dc:Bounds x="870" y="170" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_152tq8m_di" bpmnElement="prestamo-rechazado-full">
+        <dc:Bounds x="870" y="280" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1cyfalc_di" bpmnElement="Event_1cyfalc">
+        <dc:Bounds x="1042" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1ttd8ua_di" bpmnElement="Event_1ttd8ua">
+        <dc:Bounds x="1042" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1scqpy3_di" bpmnElement="Event_1scqpy3">
+        <dc:Bounds x="1042" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0cdhtee_di" bpmnElement="Flow_0cdhtee">
+        <di:waypoint x="218" y="100" />
+        <di:waypoint x="270" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yk48r7_di" bpmnElement="Flow_1yk48r7">
+        <di:waypoint x="370" y="100" />
+        <di:waypoint x="430" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1s2m2bg_di" bpmnElement="Flow_1s2m2bg">
+        <di:waypoint x="530" y="100" />
+        <di:waypoint x="590" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0rgtw7g_di" bpmnElement="Flow_0rgtw7g">
+        <di:waypoint x="690" y="100" />
+        <di:waypoint x="755" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0iutx4s_di" bpmnElement="Flow_0iutx4s">
+        <di:waypoint x="805" y="100" />
+        <di:waypoint x="870" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1of9i1e_di" bpmnElement="Flow_1of9i1e">
+        <di:waypoint x="780" y="125" />
+        <di:waypoint x="780" y="210" />
+        <di:waypoint x="870" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0slvsz8_di" bpmnElement="Flow_0slvsz8">
+        <di:waypoint x="780" y="125" />
+        <di:waypoint x="780" y="320" />
+        <di:waypoint x="870" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0vr2j7j_di" bpmnElement="Flow_0vr2j7j">
+        <di:waypoint x="970" y="100" />
+        <di:waypoint x="1042" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1x6boh7_di" bpmnElement="Flow_1x6boh7">
+        <di:waypoint x="970" y="210" />
+        <di:waypoint x="1042" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0e63vt2_di" bpmnElement="Flow_0e63vt2">
+        <di:waypoint x="970" y="320" />
+        <di:waypoint x="1042" y="320" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

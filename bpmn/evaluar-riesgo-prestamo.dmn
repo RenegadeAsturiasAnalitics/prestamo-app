@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:biodi="http://bpmn.io/schema/dmn/biodi/2.0" id="Definitions_1alxqts" name="DRD" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.46.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <decision id="evaluar-riesgo-prestamo" name="Evaluar riesgo del préstamo">
+    <decisionTable id="DecisionTable_1mq2ig4" hitPolicy="FIRST">
+      <input id="Input_1" biodi:width="192">
+        <inputExpression id="InputExpression_1" typeRef="number">
+          <text>importe</text>
+        </inputExpression>
+      </input>
+      <input id="InputClause_0wi29bw">
+        <inputExpression id="LiteralExpression_08ca4kc" typeRef="number">
+          <text>ingresosMensuales</text>
+        </inputExpression>
+      </input>
+      <input id="InputClause_1i2vo36">
+        <inputExpression id="LiteralExpression_1uvic64" typeRef="number">
+          <text>antiguedadLaboral</text>
+        </inputExpression>
+      </input>
+      <output id="Output_1" name="nivelRiesgo" typeRef="string" />
+      <rule id="DecisionRule_0t5b2dh">
+        <inputEntry id="UnaryTests_0wrl1mn">
+          <text>&lt;=5000</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0e1vogs">
+          <text>&gt;=2000</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1suivcr">
+          <text>&gt;=2</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_1ieey6f">
+          <text>"BAJO"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1tjtlcb">
+        <inputEntry id="UnaryTests_0cx97j6">
+          <text>&lt;=15000</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0kdngfv">
+          <text>&gt;=1500</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0e0hzyi">
+          <text>&gt;=1</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_19vtcom">
+          <text>"MEDIO"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1ls19ho">
+        <inputEntry id="UnaryTests_1qms14p">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_059cmgw">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0xv44zu">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_034ngos">
+          <text>"ALTO"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape id="Decision_0gtfc8a_di" dmnElementRef="evaluar-riesgo-prestamo">
+        <dc:Bounds height="80" width="180" x="160" y="120" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
